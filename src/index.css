@@ -2,39 +2,60 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Definition of the design system. All colors, gradients, fonts, etc should be defined here. 
-All colors MUST be HSL.
-*/
+/* Academic Research Design System - Professional and Scholarly */
 
 @layer base {
   :root {
-    --background: 0 0% 100%;
-    --foreground: 222.2 84% 4.9%;
+    /* Academic Color Palette - Deep Blues and Scholarly Teals */
+    --background: 210 25% 98%;
+    --foreground: 215 25% 15%;
 
     --card: 0 0% 100%;
-    --card-foreground: 222.2 84% 4.9%;
+    --card-foreground: 215 25% 15%;
 
     --popover: 0 0% 100%;
-    --popover-foreground: 222.2 84% 4.9%;
+    --popover-foreground: 215 25% 15%;
 
-    --primary: 222.2 47.4% 11.2%;
+    /* Deep Academic Blue as Primary */
+    --primary: 215 85% 25%;
     --primary-foreground: 210 40% 98%;
+    --primary-glow: 215 100% 45%;
+    
+    /* Scholarly Teal Secondary */
+    --secondary: 185 65% 90%;
+    --secondary-foreground: 185 85% 15%;
+    --secondary-accent: 185 75% 25%;
 
-    --secondary: 210 40% 96.1%;
-    --secondary-foreground: 222.2 47.4% 11.2%;
+    /* Professional Muted Tones */
+    --muted: 210 30% 96%;
+    --muted-foreground: 215 15% 55%;
 
-    --muted: 210 40% 96.1%;
-    --muted-foreground: 215.4 16.3% 46.9%;
+    /* Research Accent - Sophisticated Purple */
+    --accent: 255 65% 88%;
+    --accent-foreground: 255 85% 20%;
+    --accent-deep: 255 75% 35%;
 
-    --accent: 210 40% 96.1%;
-    --accent-foreground: 222.2 47.4% 11.2%;
-
-    --destructive: 0 84.2% 60.2%;
+    --destructive: 0 75% 55%;
     --destructive-foreground: 210 40% 98%;
 
-    --border: 214.3 31.8% 91.4%;
-    --input: 214.3 31.8% 91.4%;
-    --ring: 222.2 84% 4.9%;
+    --border: 210 25% 88%;
+    --input: 210 25% 94%;
+    --ring: 215 85% 25%;
+
+    /* Academic Gradients */
+    --gradient-primary: linear-gradient(135deg, hsl(var(--primary)), hsl(var(--primary-glow)));
+    --gradient-secondary: linear-gradient(135deg, hsl(var(--secondary-accent)), hsl(185 65% 45%));
+    --gradient-hero: linear-gradient(135deg, hsl(var(--primary)) 0%, hsl(var(--accent-deep)) 100%);
+    --gradient-card: linear-gradient(145deg, hsl(0 0% 100%) 0%, hsl(210 30% 99%) 100%);
+
+    /* Professional Shadows */
+    --shadow-elegant: 0 10px 30px -10px hsl(var(--primary) / 0.15);
+    --shadow-card: 0 4px 12px -2px hsl(var(--primary) / 0.08);
+    --shadow-glow: 0 0 40px hsl(var(--primary-glow) / 0.2);
+
+    /* Academic Typography */
+    --font-academic: 'Inter', system-ui, sans-serif;
+    --font-heading: 'Inter', system-ui, sans-serif;
 
     --radius: 0.5rem;
 
@@ -100,6 +121,48 @@ All colors MUST be HSL.
   }
 
   body {
-    @apply bg-background text-foreground;
+    @apply bg-background text-foreground font-academic;
+  }
+}
+
+@layer components {
+  /* Academic Component Styles */
+  .hero-section {
+    background: var(--gradient-hero);
+    @apply shadow-[var(--shadow-glow)];
+  }
+  
+  .research-card {
+    background: var(--gradient-card);
+    @apply shadow-[var(--shadow-card)] border border-border/50;
+  }
+  
+  .academic-button {
+    background: var(--gradient-primary);
+    @apply shadow-[var(--shadow-elegant)] text-primary-foreground;
+  }
+  
+  .scholarly-badge {
+    background: hsl(var(--secondary-accent));
+    @apply text-secondary-foreground;
+  }
+  
+  /* Animations for Academic Interface */
+  .fade-in {
+    animation: fadeIn 0.6s ease-out;
+  }
+  
+  .slide-up {
+    animation: slideUp 0.4s ease-out;
+  }
+  
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  
+  @keyframes slideUp {
+    from { opacity: 0; transform: translateY(40px); }
+    to { opacity: 1; transform: translateY(0); }
   }
 }
