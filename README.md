@@ -1,73 +1,72 @@
-# Welcome to your Lovable project
 
-## Project info
+# Arcana Fetch
 
-**URL**: https://lovable.dev/projects/62d21cc3-3083-41b4-af6b-b85d4b36e47b
+A lightweight React + Vite frontend prototype for managing research papers: search external libraries, upload PDFs for processing, organize a local library, and export selected data.
 
-## How can I edit this code?
+This repository contains a front-end UI (no backend included) with the following pages/components implemented:
 
-There are several ways of editing your application.
+- Search: query multiple digital libraries (simulated), filter sources, remove duplicates, and select results. (src/pages/SearchPage.tsx)
+- Upload: drag-and-drop or browse and upload PDF files (client-side simulated upload/processing), show processing state, detect duplicates and display extracted sections. (src/pages/UploadPage.tsx)
+- Library: browse and filter a local library of papers, grid/list views, category overview, and paper detail cards. (src/pages/LibraryPage.tsx)
+- Export: configure export format (CSV/Excel/JSON), select fields and categories, and download a mock export file. (src/pages/ExportPage.tsx)
+- Routing and layout are provided via React Router and a shared Layout component. (src/App.tsx, src/components/Layout.tsx)
 
-**Use Lovable**
+Quick status
 
-Simply visit the [Lovable Project](https://lovable.dev/projects/62d21cc3-3083-41b4-af6b-b85d4b36e47b) and start prompting.
+- UI: implemented using shadcn-ui style components (Radix + Tailwind helpers)
+- Data interactions: mocked/simulated in the UI (no remote API wired). The components and pages are ready to be connected to real APIs.
 
-Changes made via Lovable will be committed automatically to this repo.
+Tech stack
 
-**Use your preferred IDE**
+- Vite + TypeScript
+- React 18
+- Tailwind CSS
+- shadcn-ui (Radix-based UI primitives)
+- @tanstack/react-query (client-side query provider present)
 
-If you want to work locally using your own IDE, you can clone this repo and push changes. Pushed changes will also be reflected in Lovable.
+Scripts
 
-The only requirement is having Node.js & npm installed - [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating)
+- npm run dev — start dev server (Vite)
+- npm run build — build production assets
+- npm run preview — preview built assets
+- npm run lint — run ESLint
 
-Follow these steps:
+How to run (local)
 
-```sh
-# Step 1: Clone the repository using the project's Git URL.
-git clone <YOUR_GIT_URL>
+1. Install dependencies
 
-# Step 2: Navigate to the project directory.
-cd <YOUR_PROJECT_NAME>
+```bash
+npm install
+```
 
-# Step 3: Install the necessary dependencies.
-npm i
+2. Start the dev server
 
-# Step 4: Start the development server with auto-reloading and an instant preview.
+```bash
 npm run dev
 ```
 
-**Edit a file directly in GitHub**
+3. Open http://localhost:5173 (or the URL printed by Vite)
 
-- Navigate to the desired file(s).
-- Click the "Edit" button (pencil icon) at the top right of the file view.
-- Make your changes and commit the changes.
+Notes on the current implementation
 
-**Use GitHub Codespaces**
+- Functionality is primarily UI and mock logic — search, upload, and export flows are simulated with placeholder data and timeouts. Integrations (e.g., querying remote digital libraries, real PDF processing/extraction, persistent storage) are not included and should be added server-side or via API endpoints.
+- The Upload page accepts PDF files client-side and simulates processing and extraction. Duplicate detection and categorization are mocked.
+- The Export page builds a mock file and triggers a download to demonstrate the export flow.
 
-- Navigate to the main page of your repository.
-- Click on the "Code" button (green button) near the top right.
-- Select the "Codespaces" tab.
-- Click on "New codespace" to launch a new Codespace environment.
-- Edit files directly within the Codespace and commit and push your changes once you're done.
+Where to start extending
 
-## What technologies are used for this project?
+- Connect a backend service to power search results and store uploaded/processed papers.
+- Replace mock data with API responses, and wire up file uploads to a processing pipeline (serverless function, microservice, or third-party API).
+- Persist the library state in a database and fetch it in `LibraryPage`.
 
-This project is built with:
+Contributing
 
-- Vite
-- TypeScript
-- React
-- shadcn-ui
-- Tailwind CSS
+PRs welcome. Please open issues for feature requests or major changes.
 
-## How can I deploy this project?
+License
 
-Simply open [Lovable](https://lovable.dev/projects/62d21cc3-3083-41b4-af6b-b85d4b36e47b) and click on Share -> Publish.
+This project has no license specified. Add a LICENSE file if you plan to open-source it.
 
-## Can I connect a custom domain to my Lovable project?
+---
 
-Yes, you can!
-
-To connect a domain, navigate to Project > Settings > Domains and click Connect Domain.
-
-Read more here: [Setting up a custom domain](https://docs.lovable.dev/tips-tricks/custom-domain#step-by-step-guide)
+If you want, I can also update this README with setup examples for integrating a simple Express/Koa backend or adding end-to-end tests — tell me which direction you prefer.
