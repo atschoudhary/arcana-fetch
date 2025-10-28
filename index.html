@@ -20,6 +20,22 @@
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:site" content="@research_analyzer" />
     <meta name="twitter:image" content="https://lovable.dev/opengraph-image-p98pqg.png" />
+
+    <script>
+      (function () {
+        try {
+          const storageKey = "arcana-theme";
+          const root = document.documentElement;
+          const storedTheme = localStorage.getItem(storageKey);
+          const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+          const theme = storedTheme === "dark" || (!storedTheme && prefersDark) ? "dark" : "light";
+          root.classList.add(theme);
+          root.style.colorScheme = theme;
+        } catch (_error) {
+          /* no-op */
+        }
+      })();
+    </script>
   </head>
 
   <body>
