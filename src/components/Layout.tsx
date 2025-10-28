@@ -1,10 +1,14 @@
 import { Outlet, Link, useLocation } from "react-router-dom";
-import { Search, Upload, BookOpen, Download, Menu } from "lucide-react";
+import { Search, Upload, BookOpen, Download, Menu, Sun, Moon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
+import { useTheme } from "@/components/ThemeProvider";
 
 const Layout = () => {
   const location = useLocation();
+
+  const { theme, toggleTheme } = useTheme();
+  const isDark = theme === "dark";
 
   const navigation = [
     { name: "Search", href: "/", icon: Search },
@@ -38,6 +42,20 @@ const Layout = () => {
     </>
   );
 
+  const ThemeToggleButton = () => (
+    <Button
+      variant="ghost"
+      size="icon"
+      onClick={toggleTheme}
+      aria-label={`Switch to ${isDark ? "light" : "dark"} theme`}
+      className="relative"
+    >
+      <Sun className="h-5 w-5 transition-all duration-300 ease-out rotate-0 scale-100 dark:-rotate-90 dark:scale-0" />
+      <Moon className="absolute h-5 w-5 transition-all duration-300 ease-out rotate-90 scale-0 dark:rotate-0 dark:scale-100" />
+      <span className="sr-only">Toggle theme</span>
+    </Button>
+  );
+
   return (
     <div className="min-h-screen bg-background">
       {/* Header */}
@@ -53,24 +71,34 @@ const Layout = () => {
               </Link>
             </div>
 
-            {/* Desktop Navigation */}
-            <nav className="hidden md:flex items-center space-x-2">
-              <NavLinks />
-            </nav>
+            <div className="flex items-center space-x-2">
+              {/* Desktop Navigation */}
+              <nav className="hidden md:flex items-center space-x-2">
+                <NavLinks />
+              </nav>
 
-            {/* Mobile Navigation */}
-            <Sheet>
-              <SheetTrigger asChild className="md:hidden">
-                <Button variant="ghost" size="icon">
-                  <Menu className="h-5 w-5" />
-                </Button>
-              </SheetTrigger>
-              <SheetContent side="right" className="w-64">
-                <div className="flex flex-col space-y-2 mt-8">
-                  <NavLinks />
-                </div>
-              </SheetContent>
-            </Sheet>
+              <ThemeToggleButton />
+
+              {/* Mobile Navigation */}
+              <Sheet>
+                <SheetTrigger asChild className="md:hidden">
+                  <Button variant="ghost" size="icon">
+                    <Menu className="h-5 w-5" />
+                  </Button>
+                </SheetTrigger>
+                <SheetContent side="right" className="w-64">
+                  <div className="flex flex-col space-y-2 mt-8">
+                    <NavLinks />
+                  </div>
+                  <div className="mt-6 border-t pt-4">
+                    <div className="flex items-center justify-between">
+                      <span className="text-sm font-medium">Theme</span>
+                      <ThemeToggleButton />
+                    </div>
+                  </div>
+                </SheetContent>
+              </Sheet>
+            </div>
           </div>
         </div>
       </header>
