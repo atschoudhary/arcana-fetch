@@ -1,10 +1,11 @@
-import { useState } from "react";
+import { useRef, useState, type RefObject } from "react";
 import { Download, FileSpreadsheet, FileText, Settings, CheckCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
+import { EmptyState } from "@/components/ui/empty-state";
 import { useToast } from "@/hooks/use-toast";
 
 const ExportPage = () => {
@@ -12,6 +13,8 @@ const ExportPage = () => {
   const [selectedFields, setSelectedFields] = useState<string[]>([]);
   const [selectedCategories, setSelectedCategories] = useState<string[]>([]);
   const [isExporting, setIsExporting] = useState(false);
+  const formatSectionRef = useRef<HTMLDivElement | null>(null);
+  const fieldsSectionRef = useRef<HTMLDivElement | null>(null);
   const { toast } = useToast();
 
   const exportFormats = [
@@ -128,6 +131,20 @@ const ExportPage = () => {
     estimatedSize: "2.4 MB",
   };
 
+  const needsFormat = !selectedFormat;
+  const needsFields = selectedFields.length === 0;
+  const emptyStateTitle = needsFormat && needsFields
+    ? "Set up your export"
+    : needsFormat
+      ? "Choose an export format"
+      : "Select data fields";
+
+  const emptyStateDescription = needsFormat && needsFields
+    ? "Pick a format and choose the data points you want to export before downloading your research library."
+    : needsFormat
+      ? "Select the file format that works best for your workflow—CSV, Excel, or JSON."
+      : "Pick at least one data field to include in the export file.";
+
   return (
     <div className="container mx-auto px-4 py-8">
       {/* Hero Section */}
@@ -144,89 +161,93 @@ const ExportPage = () => {
         {/* Export Configuration */}
         <div className="lg:col-span-2 space-y-6">
           {/* Format Selection */}
-          <Card className="research-card slide-up">
-            <CardHeader>
-              <CardTitle className="flex items-center">
-                <Settings className="h-5 w-5 mr-2" />
-                Export Format
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                {exportFormats.map((format) => (
-                  <div
-                    key={format.id}
-                    className={`border rounded-lg p-4 cursor-pointer transition-all duration-200 hover:shadow-md ${
-                      selectedFormat === format.id
-                        ? "border-primary bg-primary/5 ring-2 ring-primary/20"
-                        : "border-border hover:border-primary/50"
-                    }`}
-                    onClick={() => setSelectedFormat(format.id)}
-                  >
-                    <div className="flex items-center space-x-3 mb-2">
-                      <format.icon className="h-6 w-6 text-primary" />
-                      <div>
-                        <h3 className="font-medium">{format.name}</h3>
-                        <p className="text-xs text-muted-foreground">{format.extension}</p>
-                      </div>
-                    </div>
-                    <p className="text-sm text-muted-foreground">{format.description}</p>
-                  </div>
-                ))}
-              </div>
-            </CardContent>
-          </Card>
-
-          {/* Field Selection */}
-          <Card className="research-card slide-up">
-            <CardHeader>
-              <CardTitle>Data Fields</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="space-y-4">
-                <div className="flex items-center justify-between">
-                  <span className="text-sm font-medium">Select fields to include in export:</span>
-                  <div className="space-x-2">
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={() => setSelectedFields(availableFields.map(f => f.id))}
-                    >
-                      Select All
-                    </Button>
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={() => setSelectedFields([])}
-                    >
-                      Clear All
-                    </Button>
-                  </div>
-                </div>
-                
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  {availableFields.map((field) => (
+          <div ref={formatSectionRef}>
+            <Card className="research-card slide-up">
+              <CardHeader>
+                <CardTitle className="flex items-center">
+                  <Settings className="h-5 w-5 mr-2" />
+                  Export Format
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                  {exportFormats.map((format) => (
                     <div
-                      key={field.id}
-                      className="flex items-start space-x-3 p-3 border rounded-lg hover:bg-muted/50 transition-colors"
+                      key={format.id}
+                      className={`border rounded-lg p-4 cursor-pointer transition-all duration-200 hover:shadow-md ${
+                        selectedFormat === format.id
+                          ? "border-primary bg-primary/5 ring-2 ring-primary/20"
+                          : "border-border hover:border-primary/50"
+                      }`}
+                      onClick={() => setSelectedFormat(format.id)}
                     >
-                      <Checkbox
-                        id={field.id}
-                        checked={selectedFields.includes(field.id)}
-                        onCheckedChange={() => handleFieldToggle(field.id)}
-                      />
-                      <div className="flex-1">
-                        <label htmlFor={field.id} className="text-sm font-medium cursor-pointer">
-                          {field.name}
-                        </label>
-                        <p className="text-xs text-muted-foreground">{field.description}</p>
+                      <div className="flex items-center space-x-3 mb-2">
+                        <format.icon className="h-6 w-6 text-primary" />
+                        <div>
+                          <h3 className="font-medium">{format.name}</h3>
+                          <p className="text-xs text-muted-foreground">{format.extension}</p>
+                        </div>
                       </div>
+                      <p className="text-sm text-muted-foreground">{format.description}</p>
                     </div>
                   ))}
                 </div>
-              </div>
-            </CardContent>
-          </Card>
+              </CardContent>
+            </Card>
+          </div>
+
+          {/* Field Selection */}
+          <div ref={fieldsSectionRef}>
+            <Card className="research-card slide-up">
+              <CardHeader>
+                <CardTitle>Data Fields</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="space-y-4">
+                  <div className="flex items-center justify-between">
+                    <span className="text-sm font-medium">Select fields to include in export:</span>
+                    <div className="space-x-2">
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => setSelectedFields(availableFields.map(f => f.id))}
+                      >
+                        Select All
+                      </Button>
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => setSelectedFields([])}
+                      >
+                        Clear All
+                      </Button>
+                    </div>
+                  </div>
+                  
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    {availableFields.map((field) => (
+                      <div
+                        key={field.id}
+                        className="flex items-start space-x-3 p-3 border rounded-lg hover:bg-muted/50 transition-colors"
+                      >
+                        <Checkbox
+                          id={field.id}
+                          checked={selectedFields.includes(field.id)}
+                          onCheckedChange={() => handleFieldToggle(field.id)}
+                        />
+                        <div className="flex-1">
+                          <label htmlFor={field.id} className="text-sm font-medium cursor-pointer">
+                            {field.name}
+                          </label>
+                          <p className="text-xs text-muted-foreground">{field.description}</p>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          </div>
 
           {/* Category Filter */}
           <Card className="research-card slide-up">
@@ -293,7 +314,7 @@ const ExportPage = () => {
               <div className="pt-4 border-t">
                 <Button
                   onClick={handleExport}
-                  disabled={isExporting || !selectedFormat || selectedFields.length === 0}
+                  disabled={isExporting || needsFormat || needsFields}
                   className="w-full academic-button"
                   size="lg"
                 >
@@ -312,6 +333,24 @@ const ExportPage = () => {
               </div>
             </CardContent>
           </Card>
+
+          {(needsFormat || needsFields) && (
+            <EmptyState
+              icon={Download}
+              title={emptyStateTitle}
+              description={emptyStateDescription}
+              actions={
+                <>
+                  {needsFormat ? <Button onClick={jumpToFormat}>Select format</Button> : null}
+                  {needsFields ? (
+                    <Button variant={needsFormat ? "outline" : "default"} onClick={jumpToFields}>
+                      Choose fields
+                    </Button>
+                  ) : null}
+                </>
+              }
+            />
+          )}
 
           {selectedFormat && selectedFields.length > 0 && (
             <Card className="research-card border-green-200 bg-green-50/50 slide-up">

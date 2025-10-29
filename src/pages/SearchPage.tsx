@@ -1,10 +1,11 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Search, Database, Filter, X, AlertCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Badge } from "@/components/ui/badge";
+import { EmptyState } from "@/components/ui/empty-state";
 import { useToast } from "@/hooks/use-toast";
 
 const SearchPage = () => {
@@ -13,6 +14,8 @@ const SearchPage = () => {
   const [searchResults, setSearchResults] = useState<any[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [selectedResults, setSelectedResults] = useState<string[]>([]);
+  const [hasSearched, setHasSearched] = useState(false);
+  const searchInputRef = useRef<HTMLInputElement | null>(null);
   const { toast } = useToast();
 
   const digitalLibraries = [
@@ -64,6 +67,23 @@ const SearchPage = () => {
     );
   };
 
+  const focusSearchInput = () => {
+    searchInputRef.current?.focus();
+  };
+
+  const handleSelectAllLibraries = () => {
+    setSelectedLibraries(digitalLibraries.map((library) => library.id));
+  };
+
+  const resetSearchState = () => {
+    setSearchQuery("");
+    setSelectedLibraries([]);
+    setSelectedResults([]);
+    setSearchResults([]);
+    setHasSearched(false);
+    focusSearchInput();
+  };
+
   const handleSearch = async () => {
     if (!searchQuery.trim()) {
       toast({
@@ -84,6 +104,7 @@ const SearchPage = () => {
     }
 
     setIsLoading(true);
+    setHasSearched(true);
     
     // Simulate API call
     setTimeout(() => {
@@ -123,6 +144,46 @@ const SearchPage = () => {
     });
   };
 
+  const renderEmptyState = () => {
+    if (isLoading) {
+      return null;
+    }
+
+    if (!hasSearched) {
+      return (
+        <EmptyState
+          icon={Search}
+          title="Search across digital libraries"
+          description="Run your first multi-source search to see curated research papers in this space. Add your keywords and choose one or more libraries to begin."
+          actions={
+            <>
+              <Button onClick={focusSearchInput}>Add keywords</Button>
+              <Button variant="outline" onClick={handleSelectAllLibraries}>
+                Select all libraries
+              </Button>
+            </>
+          }
+        />
+      );
+    }
+
+    return (
+      <EmptyState
+        icon={AlertCircle}
+        title="No papers match your filters"
+        description="Try broadening your keywords or re-enabling a few libraries to discover relevant literature."
+        actions={
+          <>
+            <Button onClick={focusSearchInput}>Adjust search</Button>
+            <Button variant="outline" onClick={resetSearchState}>
+              Clear filters
+            </Button>
+          </>
+        }
+      />
+    );
+  };
+
   return (
     <div className="container mx-auto px-4 py-8">
       {/* Hero Section */}
@@ -152,6 +213,7 @@ const SearchPage = () => {
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               className="w-full"
+              ref={searchInputRef}
             />
           </div>
 
@@ -193,6 +255,8 @@ const SearchPage = () => {
           </Button>
         </CardContent>
       </Card>
+
+      {searchResults.length === 0 && renderEmptyState()}
 
       {/* Search Results */}
       {searchResults.length > 0 && (

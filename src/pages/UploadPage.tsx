@@ -1,9 +1,10 @@
-import { useState, useCallback } from "react";
+import { useRef, useState } from "react";
 import { Upload, FileText, AlertCircle, CheckCircle, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { Badge } from "@/components/ui/badge";
+import { EmptyState } from "@/components/ui/empty-state";
 import { useToast } from "@/hooks/use-toast";
 
 const UploadPage = () => {
@@ -11,6 +12,7 @@ const UploadPage = () => {
   const [dragActive, setDragActive] = useState(false);
   const [uploadProgress, setUploadProgress] = useState(0);
   const [isProcessing, setIsProcessing] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
   const { toast } = useToast();
 
   const mockUploadedFiles = [
@@ -43,7 +45,7 @@ const UploadPage = () => {
     },
   ];
 
-  const handleDrag = useCallback((e: React.DragEvent) => {
+  const handleDrag = (e: React.DragEvent<HTMLDivElement>) => {
     e.preventDefault();
     e.stopPropagation();
     if (e.type === "dragenter" || e.type === "dragover") {
@@ -51,9 +53,9 @@ const UploadPage = () => {
     } else if (e.type === "dragleave") {
       setDragActive(false);
     }
-  }, []);
+  };
 
-  const handleDrop = useCallback((e: React.DragEvent) => {
+  const handleDrop = (e: React.DragEvent<HTMLDivElement>) => {
     e.preventDefault();
     e.stopPropagation();
     setDragActive(false);
@@ -61,7 +63,7 @@ const UploadPage = () => {
     if (e.dataTransfer.files && e.dataTransfer.files[0]) {
       handleFiles(e.dataTransfer.files);
     }
-  }, []);
+  };
 
   const handleFiles = (files: FileList) => {
     const validFiles = Array.from(files).filter(file => file.type === "application/pdf");
@@ -104,6 +106,10 @@ const UploadPage = () => {
     if (e.target.files) {
       handleFiles(e.target.files);
     }
+  };
+
+  const openFilePicker = () => {
+    fileInputRef.current?.click();
   };
 
   const removeFile = (fileId: string) => {
@@ -186,6 +192,7 @@ const UploadPage = () => {
               accept=".pdf"
               onChange={handleFileInput}
               className="hidden"
+              ref={fileInputRef}
             />
             <Button variant="academic" asChild>
               <label htmlFor="file-upload" className="cursor-pointer">
@@ -205,6 +212,15 @@ const UploadPage = () => {
           )}
         </CardContent>
       </Card>
+
+        {uploadedFiles.length === 0 && !isProcessing && (
+          <EmptyState
+            icon={Upload}
+            title="Upload your first research paper"
+            description="Drag and drop PDFs into the dropzone or choose files from your computer to begin automatic processing."
+            actions={<Button onClick={openFilePicker}>Browse files</Button>}
+          />
+        )}
 
       {/* Uploaded Files */}
       {uploadedFiles.length > 0 && (

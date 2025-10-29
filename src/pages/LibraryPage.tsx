@@ -6,6 +6,8 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { EmptyState } from "@/components/ui/empty-state";
+import { Link } from "react-router-dom";
 
 const LibraryPage = () => {
   const [searchQuery, setSearchQuery] = useState("");
@@ -174,6 +176,11 @@ const LibraryPage = () => {
     </Card>
   );
 
+  const resetFilters = () => {
+    setSelectedCategory("all");
+    setSearchQuery("");
+  };
+
   return (
     <div className="container mx-auto px-4 py-8">
       {/* Hero Section */}
@@ -279,15 +286,19 @@ const LibraryPage = () => {
         )}
 
         {filteredPapers.length === 0 && (
-          <Card className="research-card">
-            <CardContent className="p-12 text-center">
-              <BookOpen className="h-12 w-12 mx-auto mb-4 text-muted-foreground" />
-              <h3 className="text-lg font-medium mb-2">No papers found</h3>
-              <p className="text-muted-foreground">
-                Try adjusting your search criteria or add new papers to your library.
-              </p>
-            </CardContent>
-          </Card>
+          <EmptyState
+            icon={BookOpen}
+            title="Your library is waiting"
+            description="No papers match the current filters. Reset the search or upload new research to grow your collection."
+            actions={
+              <>
+                <Button onClick={resetFilters}>Reset filters</Button>
+                <Button variant="outline" asChild>
+                  <Link to="/upload">Upload a paper</Link>
+                </Button>
+              </>
+            }
+          />
         )}
       </div>
     </div>
